@@ -97,7 +97,7 @@ What it cannot do today:
 
 ## Licence
 
-The code is [MIT](LICENSE). The typeface, IBM Plex Sans Hebrew, is under the [SIL Open Font License](fonts/OFL.txt). The film above and the drawings in `docs` are not part of the [MIT licence](docs/LICENSE.txt). The film’s music was written for it and its sound effects come from [Pixabay](https://pixabay.com/service/license-summary/).
+The code is [MIT](LICENSE). The typeface, IBM Plex Sans Hebrew, is under the [SIL Open Font License](fonts/OFL.txt). The film above and the drawings in `docs` are [not part of it](docs/LICENSE.txt). The film’s music was written for it and its sound effects come from [Pixabay](https://pixabay.com/service/license-summary/).
 
 Not affiliated with Anthropic, OpenAI or T3.
 
