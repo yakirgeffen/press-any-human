@@ -1,0 +1,25 @@
+name: A card is missing or wrong
+description: The label did not show what it should, or showed what it should not.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Leave out session names and anything private, also in pictures.
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which app was the session in?
+      options: [Claude, Codex, T3 Code, The label itself, Installing or removing]
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: Claude asked for my OK and no card appeared.
+    validations: {required: true}
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of that app and of macOS
+      placeholder: Claude 1.2.3, macOS 15.1
+    validations: {required: true}

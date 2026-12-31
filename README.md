@@ -1,83 +1,98 @@
-# Press Any Human
+<h1><img src="docs/cover.svg" alt="Press Any Human. An agent’s window asks “Should I put it live?” and an arrow keeps pressing the button on a man in headphones. His eyes are shut." width="100%"></h1>
 
-Shows which AI agents are waiting for you. A small label that floats on your Mac.
+**Shows which AI agents are waiting for you.** A small label that floats on your Mac, for Claude, Codex and T3 Code. Free and open source.
 
-![An agent asks “Should I put it live?” and pokes a man in headphones, who does not respond. The label shows him three waiting agents. He opens one, drifts off without answering, and its card comes back. He answers all three, the label disappears, and he lies unplugged in a deckchair.](docs/demo.gif)
+[Install](#install) · [Use](#use) · [Privacy](#privacy) · [If a card is missing](#if-a-card-is-missing) · [Contribute](CONTRIBUTING.md)
 
-[Watch the film with sound](docs/film.mp4)
+https://github.com/user-attachments/assets/90067286-47d6-4272-91c1-990b9b370b2a
 
-- **Needs you**, on top: a session (one conversation with an agent) asked you something, waits for your OK, or stopped on an error.
-- **Finished**, quiet rows below: a session is done and you have not looked yet.
-- **Opening is not answering.** Click a card and the session opens. Leave without answering and the card comes back two minutes later.
+## What it shows
 
-It works with the desktop apps **Claude** (Code sessions), **Codex** and **T3 Code**. Sessions you run in a terminal are not shown.
+<img src="docs/parts.png" alt="The label and its parts. 1: the heading Needs you, the sessions waiting for you. 2: session name. 3: the app, and why it stopped. 4: how long it has waited. 5: rows below for sessions that finished and you have not seen yet." width="100%">
+
+A session is one conversation with an agent. It gets a card when it asked you something, needs your OK, or was stopped by an error. When it is only finished, it gets a quiet row below. When nothing waits, the label is gone.
+
+### Opening is not answering
+
+<img src="docs/returns.png" alt="1: you open the card. 2: you drift off without answering. 3: two minutes later the card is back and says Opened, no answer." width="100%">
 
 ## Install
 
-You need a Mac with macOS 13 or later and Apple's command line tools (`xcode-select --install`).
+You need a Mac with macOS 13 or later and at least one of the desktop apps **Claude** (Code sessions), **Codex** or **T3 Code**. Sessions you run in a terminal are not shown.
 
-```sh
-git clone https://github.com/yakirgeffen/press-any-human.git
-cd press-any-human
-python3 install.py
-```
+1. Get Apple’s command line tools, if you do not have them:
 
-This builds the app on your Mac, adds hooks (small commands Claude runs when something happens in a session) to `~/.claude/settings.json` (a backup is kept in `~/.claude`) and starts the label at login. Nothing shows until a session needs you or finishes. If Claude is already open, start a new session so it picks up the hooks.
+   ```sh
+   xcode-select --install
+   ```
 
-To stop it until the next login:
+2. Download and install:
 
-```sh
-launchctl bootout gui/$(id -u)/press-any-human
-```
+   ```sh
+   git clone https://github.com/yakirgeffen/press-any-human.git
+   cd press-any-human
+   python3 install.py
+   ```
 
-To remove everything it added:
+3. If Claude is open, start a new session, so it picks up the label’s hooks.
 
-```sh
-python3 install.py --uninstall
-```
+Nothing shows until a session needs you or finishes.
 
-The backups of your settings stay in `~/.claude`. Delete them when you no longer need them.
+<details>
+<summary>What the installer changes on your Mac</summary>
+
+- Builds the app from the source in this folder, on your Mac.
+- Puts it in `~/.claude/press-any-human` and starts it at every login.
+- Adds hooks to `~/.claude/settings.json`. Hooks are small commands Claude runs when something happens in a session. Your previous settings are kept beside it as `settings.json.backup-…`.
+- Changes nothing in Codex or T3 Code.
+
+</details>
+
+**Update:** `git pull && python3 install.py` in the same folder.
+
+**Stop until the next login:** `launchctl bootout gui/$(id -u)/press-any-human`
+
+**Remove:** `python3 install.py --uninstall`. This takes out everything it added. The backups of your settings stay in `~/.claude` until you delete them.
 
 ## Use
 
-| | |
-|---|---|
-| Click | Opens the session |
-| Right click | Hides it until something new happens in that session |
-| Drag | Moves the label, on every screen |
+<img src="docs/controls.png" alt="Click a card to open it, right click to hide it, drag to move the label." width="100%">
 
-The label is in Hebrew when that is your Mac's first language, and in English otherwise. With "Reduce motion" on, nothing moves.
+- **Click** opens the session. In T3 Code it only brings the app forward.
+- **Right click** hides it until something new happens in that session.
+- **Drag** moves the label, on every screen.
+
+The label is in Hebrew when that is your Mac’s first language, and in English otherwise. With Reduce Motion on, nothing moves.
 
 ## Privacy
 
-Everything stays on your Mac. The label makes no network requests, and it never shows or saves what was said in a session. It does show the **names** of your sessions (for a Codex session without a name, its folder name), on every screen, so people see them when you share your screen.
+Everything stays on your Mac. The label makes no network requests, and it never shows or saves what was said in a session.
 
-It keeps each session's id, state and time in `~/.claude/waiting`.
+It does show the **names** of your sessions, on every screen, so people see them when you share yours. A Codex session without a name shows its folder name.
 
-To know who is waiting it reads:
+| It reads | To know |
+|---|---|
+| **Claude**: its own hooks, the desktop app’s session list and log | Who asked, who finished, which session is open |
+| **Codex**: session records in `~/.codex` | Who asked, who finished |
+| **T3 Code**: its local database, read only | Who is waiting, who finished |
 
-- **Claude**: the hooks above (a short Python script that runs around each tool call, in terminal sessions too), plus the desktop app's own session list and log.
-- **Codex**: its session records in `~/.codex`.
-- **T3 Code**: its local database, opened read only.
+It keeps each session’s id, state and time in `~/.claude/waiting`.
 
-## Good to know
+## If a card is missing
 
-These apps do not offer an official way to ask "who is waiting?", so the label reads their local files. An update to one of them can break its cards until this is updated too.
+These apps have no official way to ask who is waiting, so the label reads their local files. An update to one of them can break its cards until this is updated too. If that happens, [tell me](https://github.com/yakirgeffen/press-any-human/issues/new/choose).
 
-- Codex approval requests are not shown, only questions and finished work.
-- Codex does not say which session is on screen. So the two minutes count from your click, and a finished row stays until you click or hide it.
-- T3 Code has no link to a single session. A click only brings the app forward, and the card stays until T3 Code marks it as handled.
+What it cannot do today:
+
+- **Codex** approval requests are not shown, only questions and finished work.
+- **Codex** does not say which session is on screen. The two minutes count from your click, and a finished row stays until you click or hide it.
+- **T3 Code** cards stay until T3 Code marks them as handled.
 - Anything older than 12 hours is dropped.
-
-## Tests
-
-```sh
-python3 -I tests/test_hook.py
-python3 -I tests/test_label.py
-```
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The typeface, IBM Plex Sans Hebrew, is under the [SIL Open Font License](fonts/OFL.txt). The film in `docs` (`film.mp4` and `demo.gif`) is not part of the MIT licence; its music was written for it and its sound effects come from [Pixabay](https://pixabay.com/service/license-summary/).
+The code is [MIT](LICENSE). The typeface, IBM Plex Sans Hebrew, is under the [SIL Open Font License](fonts/OFL.txt). The film above and the drawings in `docs` are not part of the MIT licence. The film’s music was written for it and its sound effects come from [Pixabay](https://pixabay.com/service/license-summary/).
 
 Not affiliated with Anthropic, OpenAI or T3.
+
+<img src="docs/off.png" alt="The man lies in a deckchair, his plug out of the wall. It’s now safe to turn off your human." width="100%">

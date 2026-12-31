@@ -1,0 +1,35 @@
+# Contributing
+
+A card that is missing or wrong is the most useful thing you can report: these apps change often. Use the [bug form](https://github.com/yakirgeffen/press-any-human/issues/new/choose).
+
+Before a larger change, open an issue first, so we agree on it before you spend the time.
+
+## The parts
+
+| File | What it does |
+|---|---|
+| `hook.py` | Runs inside Claude’s hooks and keeps one small file per waiting session. It never prints and never fails. |
+| `label.swift` | The label: reads the waiting sessions, draws the cards, opens and hides them. |
+| `install.py` | Builds, installs, updates and removes. |
+
+There are no dependencies beyond Apple’s command line tools. Please keep it that way.
+
+## Try a change
+
+```sh
+python3 -I tests/test_hook.py
+python3 -I tests/test_label.py
+```
+
+Both work in temporary folders and do not touch your own settings or sessions. To see the label without installing it:
+
+```sh
+swiftc -parse-as-library label.swift -o out/label
+out/label --snapshot label.png question approve failed done Codex:question+
+```
+
+This draws those cards, newest first. A `+` is a card that came back.
+
+## Pull requests
+
+One change at a time, with a test when behaviour changes. The label must stay quiet: no network requests, no session content on screen or on disk, and nothing that moves without a reason.

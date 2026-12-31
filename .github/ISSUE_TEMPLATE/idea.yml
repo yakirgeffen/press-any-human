@@ -1,0 +1,10 @@
+name: An idea
+description: Something the label should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: What were you doing when you missed it?
+      description: The moment helps more than the solution.
+    validations: {required: true}
