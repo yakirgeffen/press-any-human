@@ -21,14 +21,15 @@ python3 -I tests/test_hook.py
 python3 -I tests/test_label.py
 ```
 
-Both work in temporary folders and do not touch your own settings or sessions. To see the label without installing it:
+Both use temporary folders and do not touch your own settings or sessions. The first also builds into `out/`, which git ignores. To see the label without installing it:
 
 ```sh
+mkdir -p out && cp -R fonts out/
 swiftc -parse-as-library label.swift -o out/label
-out/label --snapshot label.png question approve failed done Codex:question+
+out/label --snapshot out/label.png question approve failed done Codex:question+
 ```
 
-This draws those cards, newest first. A `+` is a card that came back.
+Write them newest first. Finished ones (`done`) are always drawn below the rest. A `+` is a card you opened and did not answer, so it came back.
 
 ## Pull requests
 

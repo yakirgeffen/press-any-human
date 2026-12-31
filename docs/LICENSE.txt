@@ -1,0 +1,2 @@
+The drawings in this folder are Copyright (c) 2026 Yakir Geffen.
+They are not covered by the MIT License in the root of this repository.
