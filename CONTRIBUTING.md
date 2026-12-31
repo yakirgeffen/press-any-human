@@ -34,3 +34,5 @@ Write them newest first. Finished ones (`done`) are always drawn below the rest.
 ## Pull requests
 
 One change at a time, with a test when behaviour changes. The label must stay quiet: no network requests, no session content on screen or on disk, and nothing that moves without a reason.
+
+By sending a pull request you agree that your code and text are under the [MIT License](LICENSE). Please ask before you send new pictures, sounds or fonts.

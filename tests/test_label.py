@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     def listed(what="--list", at_claude="0"):
         r = subprocess.run([str(t / "label"), what], check=True, capture_output=True, text=True, env=env(at_claude))
-        return [line.split("\t") for line in r.stdout.splitlines()]
+        return [line.split("\t")[:3] for line in r.stdout.splitlines()]
 
     log.write_text("")
     session("new", "Shop", kind="question", age=10)
@@ -35,6 +35,10 @@ with tempfile.TemporaryDirectory() as tmp:
     (waiting / "terminal.json").write_text(json.dumps({"kind": "done", "t": time.time()}))
     (waiting / "broken.json").write_text("{")
     assert listed() == [["question", "Shop", "local_new"], ["approve", "Old one", "local_old"]], listed()
+    # a damaged time must not crash the label
+    session("odd", "x", age=-1e300)
+    assert "local_odd" in [row[2] for row in listed()]
+    (waiting / "odd.json").unlink()
 
     # an answered card in the desktop log clears the wait before the tool finishes
     log.write_text("2026 [info] Emitted tool permission request r-1 for Bash in session local_old\n"

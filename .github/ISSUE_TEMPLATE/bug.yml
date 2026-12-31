@@ -23,3 +23,10 @@ body:
       label: Versions of that app and of macOS
       placeholder: Claude 1.2.3, macOS 15.1
     validations: {required: true}
+  - type: input
+    id: label_version
+    attributes:
+      label: Version of the label
+      description: In the press-any-human folder, run `git log -1 --format=%h` and paste the result.
+      placeholder: d4fa1f2
+    validations: {required: true}

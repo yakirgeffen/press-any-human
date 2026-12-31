@@ -26,6 +26,8 @@ Open a card, leave without answering, and two minutes later it is back and says 
 
 You need a Mac with macOS 13.5 or later and at least one of the desktop apps **Claude** (Code sessions), **Codex** or **T3 Code**. Sessions you run in a terminal are not shown.
 
+There is no ready-made download yet: the installer builds the app from this source, on your Mac. It adds hooks to Claude’s settings and starts the label at every login. It runs with your user’s permissions, like any script, so you may want to read [install.py](install.py) and [hook.py](hook.py) first.
+
 1. Get Apple’s command line tools, version 15 or later, if you do not have them:
 
    ```sh
@@ -42,7 +44,9 @@ You need a Mac with macOS 13.5 or later and at least one of the desktop apps **C
 
 3. If Claude is open, start a new session, so it picks up the label’s hooks.
 
-Nothing shows until a session needs you or finishes. Sessions that were already waiting before you installed are not shown, so check those yourself once.
+**Check that it works:** ask an agent for something short and switch to another app before it finishes. When it is done, a row appears at the bottom left of the screen.
+
+Sessions that were already waiting before you installed are not shown, so check those yourself once.
 
 <details>
 <summary>What the installer changes on your Mac</summary>
@@ -55,11 +59,13 @@ Nothing shows until a session needs you or finishes. Sessions that were already 
 
 </details>
 
-**Update:** `git pull && python3 install.py` in the same folder.
+**Update:** `git pull && python3 install.py` in the same folder. The label never checks for new versions, because it makes no network requests. To hear about them, choose **Watch**, **Custom**, **Releases** at the top of this page.
 
 **Stop until the next login:** `launchctl bootout gui/$(id -u)/press-any-human`
 
-**Remove:** `python3 install.py --uninstall`. This takes out everything it added. The backups of your settings stay in `~/.claude` until you delete them.
+**Start it again:** `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/press-any-human.plist`
+
+**Remove:** `python3 install.py --uninstall` in the same folder; if you deleted it, clone it again. This takes out the app, its hooks, its login item and its notes about sessions. The backups of your settings stay in `~/.claude` until you delete them. If your settings hold keys, so do the backups.
 
 ## Use
 
@@ -79,13 +85,15 @@ It does show the **names** of your sessions, on every screen, so people see them
 
 | It reads | To know |
 |---|---|
-| **Claude**: its own hooks, the desktop app’s session list and log | Who asked, who finished, which session is open |
+| **Claude**: its own hooks, the desktop app’s session list and log. Claude hands each hook your message or the tool’s input and result; the hook keeps only the session’s id and what happened, and drops the rest | Who asked, who finished, which session is open |
 | **Codex**: session records in `~/.codex`. These hold the conversation; the label looks only for questions and finished turns | Who asked, who finished |
-| **T3 Code**: its local database, read only | Who is waiting, who finished |
+| **T3 Code**: its local database, read only. The label asks it only for session names, states and times | Who is waiting, who finished |
 
-It keeps each session’s id, state and time in `~/.claude/waiting`.
+In `~/.claude/waiting` it keeps session ids, the state and time of each, and which ones you opened or hid. No names and no content. Claude sessions you run in a terminal are noted there too, but not shown.
 
 ## If a card is missing
+
+First check that `press-any-human` is running, in Activity Monitor. If it is not, run `python3 install.py` again. If only Claude’s cards are missing, start a new Claude session.
 
 Apart from Claude’s hooks, the label depends on local files these apps keep for themselves. An update to one of them can break its cards until this is updated too. If that happens, [tell me](https://github.com/yakirgeffen/press-any-human/issues/new/choose).
 
@@ -93,12 +101,12 @@ What it cannot do today:
 
 - **Codex** does not say which session is on screen. The two minutes count from your click, and a finished row stays until you click it, hide it or write in that session again.
 - **T3 Code** cards stay after a click, until T3 Code marks them as handled or you hide them.
-- Anything older than 12 hours is dropped.
+- Anything older than 12 hours is not shown.
 
-## Licence
+## License
 
-The code is [MIT](LICENSE). The typeface, IBM Plex Sans Hebrew, is under the [SIL Open Font License](fonts/OFL.txt). The film above and the drawings in `docs` are [not part of it](docs/LICENSE.txt). The film’s music was written for it and its sound effects come from [Pixabay](https://pixabay.com/service/license-summary/).
+The code is under the [MIT License](LICENSE). The typeface, IBM Plex Sans Hebrew, is under the [SIL Open Font License](fonts/OFL.txt). The film and the pictures in `docs` are not under the MIT License: they are [© 2026 Yakir Geffen](docs/LICENSE.txt). The film’s music was written for it. Its sound effects are from Pixabay, under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
 
-Not affiliated with Anthropic, OpenAI or T3.
+Press Any Human is an independent project. It is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI or T3 Tools. Claude, Codex and T3 Code are their names, used here only to say which apps the label works with.
 
 <img src="docs/off.png" alt="The man lies in a deckchair, his plug out of the wall. It’s now safe to turn off your human." width="100%">

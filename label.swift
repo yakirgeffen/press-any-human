@@ -33,8 +33,9 @@ struct Item: Equatable {
             }
             return
         }
+        guard localID.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil else { return }  // it comes from another app's file
         let link = app == "Codex" ? "codex://threads/\(localID)" : "claude://code/continue?session=\(localID)"
-        NSWorkspace.shared.open(URL(string: link)!)
+        if let url = URL(string: link) { NSWorkspace.shared.open(url) }
     }
     /// A click on something that waits for you only puts it off; Store brings it back if you leave it unanswered.
     func putOff() {
@@ -46,9 +47,9 @@ struct Item: Equatable {
     /// Claude waits are our own files; other apps' records are not ours, so remember what was dismissed.
     func dismiss() {
         if !app.isEmpty {
-            var seen = json(dismissedFile) ?? [:]
+            var seen = (json(dismissedFile) ?? [:]).filter { $0.value as? Double ?? 0 > Date().timeIntervalSince1970 - 12 * 3600 }
             seen[localID] = since
-            try? JSONSerialization.data(withJSONObject: seen).write(to: dismissedFile)
+            try? JSONSerialization.data(withJSONObject: seen).write(to: dismissedFile, options: .atomic)
         } else {
             try? FileManager.default.removeItem(at: file)
         }
@@ -378,7 +379,7 @@ func face(_ size: CGFloat, _ weight: Font.Weight) -> Font {
 }
 
 func waited(_ since: Double) -> String {
-    let minutes = Int(Date().timeIntervalSince1970 - since) / 60
+    let minutes = Int(min(max(Date().timeIntervalSince1970 - since, 0), 1e9)) / 60
     if minutes < 1 { return say("now", "עכשיו") }
     if hebrew, minutes == 1 { return "דקה" }
     if hebrew, minutes / 60 == 1 { return "שעה" }
@@ -811,7 +812,7 @@ struct Main {
         }
         let arguments = CommandLine.arguments
         if arguments.contains("--list") {
-            Store(fromEndOfLog: false).items().forEach { print("\($0.kind)\t\($0.title)\t\($0.localID)") }
+            Store(fromEndOfLog: false).items().forEach { print("\($0.kind)\t\($0.title)\t\($0.localID)\t\(waited($0.since))") }
             return
         }
         if let flag = arguments.firstIndex(of: "--put-off"), flag + 1 < arguments.count {  // what a click does, without opening the app

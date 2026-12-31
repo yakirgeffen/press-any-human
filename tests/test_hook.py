@@ -63,6 +63,19 @@ with tempfile.TemporaryDirectory() as home:
     agent = Path(home) / "Library/LaunchAgents/press-any-human.plist"
     label = str(Path(home) / ".claude/press-any-human/press-any-human")
     assert plistlib.loads(agent.read_bytes())["ProgramArguments"] == [label] and Path(label).exists()
+    # a hook file Python cannot open must not block Claude (it reads exit code 2 as "block")
+    installed = Path(home) / ".claude/press-any-human/hook.py"
+    ours = once["hooks"]["Stop"][-1]["hooks"][0]["command"]
+    installed.chmod(0)
+    r = subprocess.run(["sh", "-c", ours], input="{}", text=True, capture_output=True)
+    assert (r.returncode, r.stdout, r.stderr) == (0, "", ""), r
+    installed.chmod(0o644)
+    # an update replaces the command an older version wrote
+    older = json.loads(json.dumps(once).replace(json.dumps(ours)[1:-1], json.dumps(f'python3 "{installed}"')[1:-1]))
+    assert older != once
+    settings.write_text(json.dumps(older))
+    run()
+    assert json.loads(settings.read_text()) == once, "no old hook left behind"
     mine = json.loads(settings.read_text())  # a hook you put beside ours survives an update
     ours = next(g for g in mine["hooks"]["Stop"] if "press-any-human" in json.dumps(g))
     ours["hooks"].append({"type": "command", "command": "ding"})

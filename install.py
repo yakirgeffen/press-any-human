@@ -11,7 +11,8 @@ here = Path(__file__).resolve().parent
 remove = "--uninstall" in sys.argv
 settings = (home / ".claude/settings.json").resolve()  # it may be a link into a dotfiles folder
 script = home / ".claude/press-any-human/hook.py"  # a copy: moving this folder must not break hooks
-command = f'[ ! -f "{script}" ] || /usr/bin/python3 -I "{script}"'
+# "|| true": if Python cannot even open the file it exits with 2, which Claude reads as "block"
+command = f'[ ! -f "{script}" ] || /usr/bin/python3 -I "{script}" 2>/dev/null || true'
 EVENTS = ["PermissionRequest", "PreToolUse", "PostToolUse", "PostToolUseFailure",
           "UserPromptSubmit", "Stop", "StopFailure", "SessionEnd"]
 
@@ -39,7 +40,7 @@ settings.parent.mkdir(parents=True, exist_ok=True)
 for event in EVENTS:
     groups = []
     for group in new.get(event, []):  # take out only our own line; you may have added yours beside it
-        kept = [h for h in group.get("hooks", []) if h.get("command") != command]
+        kept = [h for h in group.get("hooks", []) if str(script) not in (h.get("command") or "")]
         if kept or not group.get("hooks"):
             groups.append({**group, "hooks": kept} if kept else group)
     if not remove:
